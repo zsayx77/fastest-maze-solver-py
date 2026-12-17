@@ -1,5 +1,4 @@
 import os
-from heapq import heappop, heappush
 
 # Strategy, per maze:
 #  1. A monotone depth-first search that only steps toward E.  Any
@@ -108,6 +107,8 @@ def astar(grid, stride, start, goal, cap):
     entries prefer the deepest cell; a small heap holds bucket keys.
     Entries pack (cell, row, col).
     """
+    from heapq import heappop, heappush
+
     g = grid
     s = stride
     gr, gc = divmod(goal, s)
@@ -337,6 +338,12 @@ def solve_maze(maze):
     manhattan = abs(gr - sr) + abs(gc - sc)
     if manhattan == 1:
         return 1
+    # S or E shut in by walls: no search can find a path, and the
+    # monotone search from the open side would wander first.
+    for x in (start, goal):
+        if (grid[x + 1] in (35, 10) and grid[x - 1] in (35, 10)
+                and grid[x + stride] == 35 and grid[x - stride] == 35):
+            return -1
     cap = 4000 + 8 * manhattan
     third = cells // 3
     if cap > third:
